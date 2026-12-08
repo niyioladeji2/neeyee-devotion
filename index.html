@@ -309,7 +309,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <img id="sharePreview" alt="Preview of the shareable image" hidden>
       <div class="note2" id="shareNote" role="status"></div>
     </div>
-    <div class="stats"><span><b id="doneCount">0</b> of 366 completed</span><span>·</span><span>Streak <b id="streak">0 days</b></span></div>
+    <div class="stats"><span><b id="doneCount">0</b> of 366 completed in <span id="doneYear"></span></span><span>·</span><span>Streak <b id="streak">0 days</b></span></div>
+    <div class="stats" id="pastYears" hidden></div>
   </section>
 
   <section class="card" id="igCard">
@@ -401,7 +402,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   let sel = {m: today.m, d: today.d};
   if (location.hash){ const h=location.hash.slice(1).match(/^d(\d{1,2})-(\d{1,2})$/); if(h&&byKey[+h[1]+'-'+(+h[2])]) sel={m:+h[1],d:+h[2]}; }
   let mode = store.get('nad.mode','listen');
-  let done = store.get('nad.done',{});
+  // progress is kept per calendar year, so every January 1 starts fresh
+  let doneAll = store.get('nad.doneY', null);
+  if (!doneAll){ doneAll = {}; const old = store.get('nad.done', {}); if (Object.keys(old).length) doneAll['2026'] = old; store.set('nad.doneY', doneAll); }
+  let done = doneAll[String(new Date().getFullYear())] || (doneAll[String(new Date().getFullYear())] = {});
+  function saveDone(){ doneAll[String(year)] = done; store.set('nad.doneY', doneAll); }
   // completion log: real calendar date (YYYY-MM-DD) -> list of devotion keys completed that day
   function iso(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
   let log = store.get('nad.log', null);
@@ -470,7 +475,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     if (tab!=='bible') try{ history.replaceState(null,'', isToday(sel)? location.pathname+location.search : '#d'+sel.m+'-'+sel.d); }catch(e){}
   }
   function stats(){
-    $('doneCount').textContent = Object.keys(done).length;
+    $('doneCount').textContent = Object.keys(done).length; $('doneYear').textContent = year;
+    const past = Object.keys(doneAll).filter(y=>+y<year && Object.keys(doneAll[y]).length).sort().reverse();
+    $('pastYears').hidden = !past.length;
+    $('pastYears').textContent = past.map(y=>y+': '+Object.keys(doneAll[y]).length+' of 366 completed').join('  ·  ');
     const dt=new Date(); dt.setHours(12,0,0,0);
     if(!log[iso(dt)]) dt.setDate(dt.getDate()-1);
     let s=0; while(log[iso(dt)]){ s++; dt.setDate(dt.getDate()-1); }
@@ -502,11 +510,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   $('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
   function markDone(k){
     done[k]=true; const t=iso(new Date()); (log[t]=log[t]||[]); if(!log[t].includes(k)) log[t].push(k);
-    store.set('nad.done',done); store.set('nad.log',log);
+    saveDone(); store.set('nad.log',log);
   }
   function unmark(k){
     delete done[k]; Object.keys(log).forEach(t=>{ log[t]=log[t].filter(x=>x!==k); if(!log[t].length) delete log[t]; });
-    store.set('nad.done',done); store.set('nad.log',log);
+    saveDone(); store.set('nad.log',log);
   }
   $('doneBtn').onclick=()=>{
     const k=key(sel);
