@@ -680,7 +680,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     const main=x, L=document.createElement('canvas'); L.width=W; L.height=H; x=L.getContext('2d');
     const pad=130, maxW=W-2*pad; let y=180;
     x.fillStyle='#567769'; x.font='700 30px Manrope, sans-serif'; x.textBaseline='alphabetic';
-    x.fillText((MONTHS[d.m-1]+' '+d.d+'  ·  '+DATA.themes[d.m-1]).toUpperCase(), pad, y);
+    x.fillText((DATA.themes[d.m-1]||'').toUpperCase(), pad, y, maxW);
     // title
     let ts=78; x.font='600 '+ts+'px "Cormorant Garamond", Georgia, serif'; let tl=wrapLines(x,d.t,maxW);
     while(tl.length>2 && ts>56){ ts-=4; x.font='600 '+ts+'px "Cormorant Garamond", Georgia, serif'; tl=wrapLines(x,d.t,maxW); }

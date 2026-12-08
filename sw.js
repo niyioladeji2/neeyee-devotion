@@ -1,5 +1,5 @@
 // Daily Trust – offline support
-const SHELL = 'nad-shell-v14';
+const SHELL = 'nad-shell-v15';
 const AUDIO = 'nad-audio-v1';
 const FONTS = 'nad-fonts-v1';
 const BIBLE = 'nad-bible-v1';
@@ -66,7 +66,7 @@ self.addEventListener('fetch', e => {
 
   if (url.origin === location.origin) {
     // network first for the page (to get updates), cache fallback when offline
-    e.respondWith(fetch(req).then(r => {
+    e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(req, copy)); }
       return r;
     }).catch(() => caches.match(req).then(h => h || caches.match('./index.html'))));
