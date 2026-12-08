@@ -793,9 +793,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     x.fillStyle='rgba(86,119,105,.08)'; x.beginPath(); x.arc(W-60,90,230,0,Math.PI*2); x.fill(); x.beginPath(); x.arc(40,H-160,170,0,Math.PI*2); x.fill();
     const slack=Math.max(0,(H-40-plan.total)); let y=70 + slack*(fmt==='story'?0.5:0.35);
     // header row
-    x.textBaseline='alphabetic'; x.fillStyle=SAGE; x.font='800 26px '+sans; x.textAlign='left';
-    x.fillText((MONTHS[d.m-1]+' '+d.d).toUpperCase()+'   ·   DAY '+idx+' OF 366', P, y);
-    x.textAlign='right'; x.fillStyle=INK; x.font='600 34px '+serif; x.fillText('Daily Trust', W-P, y+2); x.textAlign='left';
+    x.textBaseline='alphabetic'; x.textAlign='left'; x.fillStyle=INK; x.font='600 36px '+serif; x.fillText('Daily Trust', P, y+2);
     y+=40*gapK;
     // theme pill
     x.font='800 22px '+sans; const th=(DATA.themes[d.m-1]||'').toUpperCase(); let tw=Math.min(x.measureText(th).width, CW-40);
